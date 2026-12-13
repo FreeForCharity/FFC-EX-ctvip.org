@@ -210,7 +210,7 @@ export const siteConfig: SiteConfig = {
   keywords: ['nonprofit', 'charity', 'donate', 'volunteer', 'Volunteers In Psychotherapy (VIP)'],
   themeColor: '#ffffff',
   vulnerabilityDisclosurePath: '/vulnerability-disclosure-policy',
-  social: [],
+  social: [{ label: '', href: '' }],
   ein: '06-1532207',
   phone: { display: '(860) 233-5115', tel: '18602335115' },
   addresses: [
@@ -238,7 +238,7 @@ export const siteConfig: SiteConfig = {
 
   // Footer-standard fields still awaiting the charity; each renders a visible
   // 'awaiting information' placeholder until it is filled in.
-  pending: ['guidestar', 'social', 'volunteerUrl'],
+  pending: ['guidestar', 'volunteerUrl'],
 }
 
 function configuredBasePath(): string {
