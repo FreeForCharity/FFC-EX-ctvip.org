@@ -196,7 +196,7 @@ export const siteConfig: SiteConfig = {
   mission:
     'Volunteers In Psychotherapy is a nonprofit organization dedicated to providing affordable and truly private psychotherapy for the community.',
   // Empty = the footer's Donate / Volunteer links email contactEmail instead.
-  donationUrl: 'https://www.networkforgood.org/donation/ExpressDonation.aspx?ORGID2=06-1532207',
+  donationUrl: 'https://www.zeffy.com/en-US/donation-form/donate-to-vip',
   volunteerUrl: '',
   description:
     'Volunteers In Psychotherapy is a nonprofit organization dedicated to providing affordable and truly private psychotherapy for the community.',

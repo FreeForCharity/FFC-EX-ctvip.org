@@ -28,6 +28,15 @@
  *   2  invalid usage
  */
 
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const { FAITHFUL_COPY, readSiteKind, isTemplateOnlyCheck } = createRequire(import.meta.url)(
+  './smoke-site-kind.cjs'
+)
+
 const baseArg = process.argv[2]
 if (!baseArg) {
   console.error('Usage: node scripts/smoke-check.mjs <base-url>')
@@ -109,7 +118,19 @@ function sleep(ms) {
 }
 
 const results = []
+// On a workflow-702 faithful copy the template-only head checks warn instead
+// of failing (see scripts/smoke-site-kind.cjs).
+const SITE_KIND = readSiteKind(ROOT)
 function record(name, ok, detail = '') {
+  if (!ok && SITE_KIND === FAITHFUL_COPY && isTemplateOnlyCheck(name)) {
+    results.push({ name, ok: true, detail, warning: true })
+    const msg = `${name}${detail ? ` — ${detail}` : ''} (template-only check, warning on a faithful copy)`
+    console.log(`! ${msg}`)
+    console.log(
+      `::warning::${msg.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`
+    )
+    return
+  }
   results.push({ name, ok, detail })
   const mark = ok ? '✓' : '✗'
   const line = detail ? `${mark} ${name} — ${detail}` : `${mark} ${name}`
@@ -162,13 +183,14 @@ async function smoke() {
     )
   }
 
-  // 2. Footer policy routes.
+  // 2. Footer policy routes: the six pages of the FFC footer standard, with ONE
+  // donation policy (the retired /free-for-charity-donation-policy is not
+  // required, so a site that still serves it during the rollout passes too).
   const policyRoutes = [
     ['/privacy-policy', /Privacy Policy/i],
     ['/cookie-policy', /Cookie Policy/i],
     ['/terms-of-service', /Terms of Service/i],
     ['/donation-policy', /Donation Policy/i],
-    ['/free-for-charity-donation-policy', /Donation Policy/i],
     ['/security-acknowledgements', /Security Acknowledgements/i],
     ['/vulnerability-disclosure-policy', /Vulnerability Disclosure Policy/i],
   ]
