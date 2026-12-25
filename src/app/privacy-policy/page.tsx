@@ -21,7 +21,7 @@ export default function PrivacyPolicy() {
             <strong>Privacy Policy</strong>
           </h1>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            <em>Effective Date: 08-30-2026</em>
+            <em>Effective Date: 12-24-2026</em>
           </p>
 
           {/* Section 1 */}
@@ -86,45 +86,10 @@ export default function PrivacyPolicy() {
           </p>
 
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500] mt-[1em]">
-            <strong>3.2. Microsoft Forms - Application Forms</strong>
+            <strong>3.2. Embedded Content from Other Websites</strong>
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            We use Microsoft Forms (forms.office.com) for our charity application process. When you
-            submit an application through our website:
-          </p>
-          <ul className="list-inside list-disc space-y-[4px] pb-[1em]">
-            <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Data Collected:</strong> Information you provide in the application form
-              (name, email, organization details, etc.)
-            </li>
-            <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Third-Party Processing:</strong> Microsoft Forms is a service provided by
-              Microsoft Corporation. Your form submissions are processed according to
-              Microsoft&apos;s privacy policies.
-            </li>
-            <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Additional Third-Party Services:</strong> Microsoft Forms may use additional
-              services (including HubSpot) for form analytics and feedback collection. These are
-              controlled by Microsoft, not {siteConfig.name}.
-            </li>
-            <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Privacy Policy:</strong> Review Microsoft&apos;s privacy practices at{' '}
-              <a
-                href="https://privacy.microsoft.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#0062cc] underline"
-              >
-                https://privacy.microsoft.com/
-              </a>
-            </li>
-          </ul>
-
-          <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500] mt-[1em]">
-            <strong>3.3. Embedded Content from Other Websites</strong>
-          </p>
-          <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            Articles on this site may include embedded content (e.g., videos, images, articles).
+            Some pages show content from another company (Zeffy, YouTube and Google Docs Viewer).
             Embedded content from other websites behaves as if you have visited the other website
             directly. These websites may:
           </p>
@@ -270,15 +235,9 @@ export default function PrivacyPolicy() {
           </p>
           <ul className="list-inside list-disc space-y-[4px] pb-[1em]">
             <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Consent:</strong> In the EEA, the UK, and Switzerland, Google&apos;s tags
-              (Google Tag Manager and Google Analytics) set no cookies and read no identifiers until
-              you accept through the cookie consent banner — until then your visit is counted only
-              in an aggregate, cookie-free way that cannot be tied back to you. Session recording
-              (Microsoft Clarity) and marketing tags (Meta Pixel) load only after you explicitly opt
-              in. You can withdraw consent at any time via the Cookie Preferences link in the
-              footer; this site then deletes the tracking cookies it set, Google&apos;s tags return
-              to that cookie-free state, and Clarity and the Meta Pixel stop loading from your next
-              page view.
+              <strong>Consent:</strong> This site runs no analytics, advertising or session
+              recording. If that changes, we will ask for your consent first. You can change your
+              answer to the cookie notice at any time with the Cookie settings link in the footer.
             </li>
             <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
               <strong>Legitimate interests:</strong> Operating, securing, and improving this website
@@ -290,19 +249,11 @@ export default function PrivacyPolicy() {
             </li>
           </ul>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            <strong>How the regional model works.</strong> We use Google Consent Mode. Whether the
-            permissive or the opt-in default applies is determined by Google from your IP address at
-            the time of your visit; IP geolocation is approximate. In the EEA, the UK, and
-            Switzerland, analytics runs cookie-free until you accept. (Switzerland is included
-            because Google&apos;s consent defaults cover it; the data of visitors in Switzerland is
-            protected by Switzerland&apos;s Federal Act on Data Protection (FADP) rather than the
-            GDPR.) Everywhere else, including the United States, analytics cookies are set from your
-            first pageview, and you can turn them off at any time via the Cookie Preferences link in
-            the footer. See our{' '}
+            See our{' '}
             <Link href="/cookie-policy" className="text-[#0062cc] underline">
               Cookie Policy
             </Link>{' '}
-            for the full details.
+            for the details.
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
             <strong>Your rights.</strong> You have the right to: access the personal data we hold
@@ -334,13 +285,12 @@ export default function PrivacyPolicy() {
             supplements the rest of this policy.
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            <strong>We do not sell or share your personal information.</strong> {siteConfig.name}
-            does not sell personal information, and does not share it for cross-context behavioral
-            advertising, as those terms are defined by California law — and has not done so in the
-            preceding 12 months. We do not knowingly collect or sell the personal information of
-            anyone under 16. We do not collect sensitive personal information beyond what is
-            necessary to provide this website and our services, and we do not use it to infer
-            characteristics about you.
+            <strong>We do not sell or share your personal information.</strong> We do not sell
+            personal information, and we do not share it for cross-context behavioral advertising,
+            as those terms are defined by California law. We have not done so in the preceding 12
+            months. We do not knowingly collect or sell the personal information of anyone under 16.
+            We do not collect sensitive personal information beyond what is necessary to provide
+            this website and our services, and we do not use it to infer characteristics about you.
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
             <strong>Your rights.</strong> You have the right to: know what personal information we
@@ -352,14 +302,10 @@ export default function PrivacyPolicy() {
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
             <strong>Opt-out preference signals (Global Privacy Control / Do Not Track).</strong> We
-            do not sell or share personal information as defined by California law, so there is
-            nothing for a Global Privacy Control or Do Not Track signal to opt out of, and this site
-            does not read those browser signals. Analytics cookies are set automatically outside the
-            EEA, the UK, and Switzerland — including in the United States — under Google Consent
-            Mode, and any visitor can turn them off at any time via the Cookie Preferences link in
-            the footer; we delete the cookies this site set when you do. Session recording
-            (Microsoft Clarity) and marketing tags (Meta Pixel) never load without your explicit
-            opt-in, anywhere in the world.
+            do not sell or share personal information as defined by California law, and this site
+            sets no analytics or advertising cookies, so there is nothing for a Global Privacy
+            Control or Do Not Track signal to opt out of. This site does not read those browser
+            signals.
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
             <strong>Exercising your rights.</strong> Submit a request to{' '}
