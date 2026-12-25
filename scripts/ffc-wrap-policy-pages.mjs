@@ -23,8 +23,8 @@
  *
  *   node scripts/ffc-wrap-policy-pages.mjs [outDir]       (default: out)
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const POLICY_ROUTES = [
@@ -85,34 +85,11 @@ export function contentRegion(html) {
   return null;
 }
 
-/**
- * Fallback when the home page has no content region at all: a coming-soon or
- * maintenance screen (CMP Coming Soon on lifelessonslearned.us.org,
- * 2026-12-14), where the policy pages then kept the template's own look and a
- * second cookie banner. Use everything between <body> and the FFC footer
- * strip, so the policy text sits on the site's own fonts and colours with the
- * strip and the one cookie notice kept. Null when the page has no FFC strip.
- */
-export function bodyRegion(html) {
-  const s = String(html);
-  const open = /<body\b[^>]*>/i.exec(s);
-  const strip = s.indexOf('<footer id="ffc-standard-footer"');
-  if (!open || strip === -1) return null;
-  const innerStart = open.index + open[0].length;
-  return strip >= innerStart ? [innerStart, strip] : null;
-}
-
 /** The template page's <main> inner HTML with its styling classes removed. */
 export function policyBody(policyHtml) {
   const s = String(policyHtml);
-  // Older FFC-EX repos wrap the policy text in <article> with no <main>, and
-  // older template seeds use neither: the page is one padded <div> between
-  // <Header /> and <Footer /> (class "pt-[140px] pb-[54px]"; five of the six
-  // policy pages on canadatokeywestcoastalrun.org, 2026-12-14).
-  const r =
-    /<main(?=[\s>])[^>]*>/i.exec(s) ||
-    /<article(?=[\s>])[^>]*>/i.exec(s) ||
-    /<div\b[^>]*\bclass=["']pt-\[\d+px\] pb-\[\d+px\]["'][^>]*>/i.exec(s);
+  // Older FFC-EX repos wrap the policy text in <article> with no <main>.
+  const r = /<main(?=[\s>])[^>]*>/i.exec(s) || /<article(?=[\s>])[^>]*>/i.exec(s);
   if (!r) return null;
   const end = matchingClose(s, r.index, /^<([a-z]+)/i.exec(r[0])[1].toLowerCase());
   if (end === -1) return null;
@@ -162,6 +139,8 @@ function lift(url, up) {
 export function liftRelativeUrls(html, depth) {
   const up = '../'.repeat(depth);
   if (!up) return html;
+  // The same climb, JSON-escaped (`..\/`), for paths inside inline scripts.
+  const jsonUp = '..\\/'.repeat(depth);
   return String(html)
     .replace(URL_ATTRS, (m, a, q, v) => `${a}${q}${lift(v, up)}${q}`)
     .replace(
@@ -178,6 +157,18 @@ export function liftRelativeUrls(html, depth) {
     )
     .replace(/(\sstyle=)(?:"([^"]*)"|'([^']*)')/gi, (m, a, dq, sq) =>
       dq !== undefined ? `${a}"${liftCssUrls(dq, up)}"` : `${a}'${liftCssUrls(sq, up)}'`,
+    )
+    // Inline script settings carry document-relative paths, JSON-escaped as
+    // ".\/wp-content\/..." (Divi) or plain as "./wp-includes/..." (the
+    // WordPress emoji loader).
+    .replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script\b[^>]*>)/gi, (m, a, js, z) =>
+      /speculationrules|ld\+json/i.test(a)
+        ? m
+        : a +
+          js
+            .replace(/"\.\\\/(?=wp-(?:content|includes)\\\/)/g, `"${jsonUp}`)
+            .replace(/"\.\/(?=wp-(?:content|includes)\/)/g, `"${up}`) +
+          z,
     );
 }
 
@@ -206,10 +197,7 @@ function titleOf(html) {
 export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
   const shell = String(shellHtml);
   const body = policyBody(policyHtml);
-  // The whole-body fallback is for a shell with no site navigation (a
-  // coming-soon screen); on a real page it would replace the header and menu.
-  const region =
-    contentRegion(shell) || (/<(?:header|nav)\b/i.test(shell) ? null : bodyRegion(shell));
+  const region = contentRegion(shell);
   const depth = depthOverride ?? (route ? String(route).split('/').filter(Boolean).length : 0);
   if (!body || !region) return null;
   const block =
@@ -222,6 +210,25 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
     liftRelativeUrls(shell.slice(region[1]), depth);
   const title = titleOf(policyHtml);
   if (title) out = out.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${title}</title>`);
+  // The shell is the home page: its menu marks Home as the current page and its
+  // body says "home". Neither is true for a policy or 404 page.
+  out = out.replace(/(<(?:li|a)\b[^>]*\bclass=["'])([^"']*)(["'])/gi, (m, a, cls, z) =>
+    a +
+    cls
+      .split(/\s+/)
+      .filter((c) => !/^current(?:[-_]menu[-_](?:item|ancestor|parent)|_page_(?:item|parent|ancestor))$/.test(c))
+      .join(' ') +
+    z,
+  );
+  out = out.replace(/(<body\b[^>]*\bclass=["'])([^"']*)(["'])/i, (m, a, cls, z) =>
+    a +
+    cls
+      .split(/\s+/)
+      .filter((c) => c !== 'home' && c !== 'front-page')
+      .join(' ') +
+    z,
+  );
+  out = out.replace(/\saria-current=["']page["']/gi, '');
   // The shell is the home page: its canonical and description describe `/`.
   out = out.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, '');
   out = out.replace(/<meta\b[^>]*name=["']description["'][^>]*>/gi, '');
@@ -236,10 +243,29 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
   if (route) {
     out = out.replace(
       /<\/title>/i,
-      () => `</title><link rel="canonical" href="/${route}${depthOverride === 0 ? '' : '/'}">`,
+      () =>
+        `</title><link rel="canonical" href="${siteRoot()}${route}${depthOverride === 0 ? '' : '/'}">`,
     );
   }
   return out;
+}
+
+/**
+ * Absolute site root for canonical links: siteConfig.url plus the Pages base
+ * path, ending in "/". Falls back to "/" (root-relative) if the config can't be read.
+ */
+function siteRoot() {
+  try {
+    const cfg = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib', 'site.config.ts'),
+      'utf8',
+    );
+    const m = cfg.match(/^\s*url:\s*'(https?:\/\/[^']+)'/m);
+    if (!m) return '/';
+    return `${m[1].replace(/\/+$/, '')}${process.env.NEXT_PUBLIC_BASE_PATH || ''}/`;
+  } catch {
+    return '/';
+  }
 }
 
 /** A page Next.js rendered (it loads /_next/ chunks), not a cloned WordPress page. */
@@ -270,6 +296,36 @@ export function wrapPolicyPages(outDir) {
       if (!wrapped) continue;
       writeFileSync(p, wrapped);
       if (!done.includes(route)) done.push(route);
+    }
+  }
+  // The template's 404 page has the FFC look and "Awaiting information"
+  // placeholders. Give it the site's own design too. Pages serves 404.html at
+  // any depth, so the shell's relative URLs resolve from a <base> on the site root.
+  const base = `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/`;
+  // Next also exports its internal /_not-found/ route as a page; it is reachable
+  // by URL and would show the FFC template (with a second cookie banner).
+  for (const p of [
+    join(outDir, '404.html'),
+    join(outDir, '404', 'index.html'),
+    join(outDir, '_not-found', 'index.html'),
+  ]) {
+    if (!existsSync(p)) continue;
+    const page = readFileSync(p, 'utf8');
+    if (page.includes(`id="${WRAP_MARKER}"`) || !isNextBuilt(page)) continue;
+    const wrapped = wrapPolicyPage(shell, page, null, 0);
+    if (!wrapped) continue;
+    writeFileSync(
+      p,
+      wrapped.replace(/<head(\s[^>]*)?>/i, (m) => `${m}<base href="${base}">`),
+    );
+    if (!done.includes('404')) done.push('404');
+  }
+  // Pages serves 404/index.html and _not-found/index.html as 200 pages, which
+  // search engines index as soft 404s. 404.html (served with status 404 for
+  // any missing URL) is the only not-found page the site needs.
+  for (const dir of ['404', '_not-found']) {
+    if (existsSync(join(outDir, '404.html')) && existsSync(join(outDir, dir))) {
+      rmSync(join(outDir, dir), { recursive: true, force: true });
     }
   }
   return done;

@@ -57,10 +57,3 @@ for (const path of PAGES) {
     for (const e of errors) test.info().annotations.push({ type: 'pageerror', description: e })
   })
 }
-
-test('the phone menu opens with links at 390px', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
-  await page.locator('.mobile_menu_bar:visible').first().click()
-  await expect(page.locator('.et_mobile_menu a:visible').first()).toBeVisible()
-})

@@ -14,15 +14,51 @@
 // covers rather more: every captured page, not eight template ones.
 import fs from 'fs'
 import path from 'path'
-import sitemap, { routes, discoverExportedPages, PUBLIC_DIR } from '../../src/app/sitemap'
+import sitemap, {
+  routes,
+  discoverExportedPages,
+  discoverAppRoutes,
+  PUBLIC_DIR,
+  APP_DIR,
+} from '../../src/app/sitemap'
 import { siteConfig } from '../../src/lib/site.config'
 
 describe('sitemap.ts', () => {
   it('lists every exported page exactly once', () => {
-    const discovered = discoverExportedPages().sort()
+    const discovered = [...new Set([...discoverExportedPages(), ...discoverAppRoutes()])].sort()
     const sitemapPaths = routes.map((r) => r.path).sort()
 
     expect(sitemapPaths).toEqual(discovered)
+  })
+
+  // The policy pages stay App Router routes and have no index.html under
+  // public/, so a public/-only walk silently dropped all six from the sitemap.
+  it('includes the six FFC policy pages', () => {
+    const paths = routes.map((r) => r.path)
+    for (const p of [
+      '/privacy-policy',
+      '/cookie-policy',
+      '/terms-of-service',
+      '/donation-policy',
+      '/vulnerability-disclosure-policy',
+      '/security-acknowledgements',
+    ]) {
+      expect(paths).toContain(p)
+    }
+  })
+
+  it('discovers every App Router page on disk', () => {
+    const onDisk = fs
+      .readdirSync(APP_DIR, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !/^[_[@.(]/.test(e.name))
+      .filter((e) =>
+        fs
+          .readdirSync(path.join(APP_DIR, e.name))
+          .some((f) => /^page\.(tsx|ts|jsx|js|mdx)$/.test(f))
+      )
+      .map((e) => `/${e.name}`)
+    const appRoutes = discoverAppRoutes()
+    for (const p of onDisk) expect(appRoutes).toContain(p)
   })
 
   it('contains no duplicate path entries', () => {
@@ -73,7 +109,10 @@ describe('sitemap.ts', () => {
       .filter((e) => fs.existsSync(path.join(PUBLIC_DIR, e.name, 'index.html'))).length
 
     if (onDisk === 0) return // a repo with no capture yet has nothing to check
-    const topLevel = routes.filter((r) => r.path !== '/' && r.path.lastIndexOf('/') === 0).length
+    // public/ only: the App Router policy pages are checked by their own test.
+    const topLevel = discoverExportedPages().filter(
+      (p) => p !== '/' && p.lastIndexOf('/') === 0
+    ).length
     expect(topLevel).toBe(onDisk)
   })
 })
